@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Troubleshooting Guide</title>
+    <style>
+        :root {
+            --brand-blue: #3b82f6;
+            --error-red: #ef4444;
+            --success-green: #10b981;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-gray: #f8fafc;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* --- SLIDER CORE --- */
+        .slider-wrapper {
+            width: 400px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .slides-container {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            padding: 40px 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* --- NAVIGATION --- */
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px 30px 30px;
+            background: white;
+        }
+
+        .nav-btn {
+            background: var(--brand-blue);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .page-indicator {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        /* --- GLOBAL SLIDE STYLES --- */
+        .stage {
+            width: 100%;
+            height: 200px;
+            background: var(--bg-gray);
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .title-h { font-size: 20px; font-weight: 800; color: var(--text-main); margin: 0 0 12px 0; letter-spacing: -0.5px; }
+        .msg-p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin: 0; padding: 0 10px; }
+        .highlight { color: var(--brand-blue); font-weight: 700; }
+
+        /* --- STEP 1: CALIBRATION --- */
+        .infinity-path { fill: none; stroke: #e2e8f0; stroke-width: 4; stroke-linecap: round; }
+        .trace { fill: none; stroke: var(--brand-blue); stroke-width: 4; stroke-dasharray: 200; stroke-dashoffset: 200; animation: drawPath 3s linear infinite; opacity: 0.4; }
+        .phone-icon { width: 30px; height: 50px; background: #1e293b; border: 2px solid #334155; border-radius: 4px; position: absolute; offset-path: path('M 40,60 C 40,10 90,10 100,60 C 110,110 160,110 160,60 C 160,10 110,10 100,60 C 90,110 40,110 40,60'); animation: followPath 3s linear infinite; }
+        @keyframes followPath { from { offset-distance: 0%; transform: rotate(0deg); } to { offset-distance: 100%; transform: rotate(360deg); } }
+        @keyframes drawPath { to { stroke-dashoffset: 0; } }
+
+        /* --- STEP 2: PERMISSION --- */
+        .perm-row { background: white; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 5px rgba(0,0,0,0.05); width: 80%; margin-bottom: 10px;}
+        .toggle-track { width: 40px; height: 22px; background: #cbd5e1; border-radius: 20px; position: relative; animation: toggleColor 3s infinite; }
+        .toggle-knob { position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 2px; left: 2px; animation: knobSlide 3s infinite; }
+        .radio-opt { width: 80%; background: white; border: 1px solid transparent; border-radius: 8px; padding: 8px 12px; font-size: 11px; text-align: left; animation: radioHighlight 3s infinite; color: var(--text-muted); }
+        @keyframes toggleColor { 0%, 30% { background: #cbd5e1; } 50%, 100% { background: var(--success-green); } }
+        @keyframes knobSlide { 0%, 30% { left: 2px; } 50%, 100% { left: 20px; } }
+        @keyframes radioHighlight { 0%, 60% { border-color: transparent; } 80%, 100% { border-color: var(--brand-blue); color: var(--brand-blue); font-weight: bold; } }
+
+        /* --- STEP 3: ASSIGNED AREA --- */
+        .fence-circle { width: 130px; height: 130px; background: rgba(59, 130, 246, 0.08); border: 2px dashed var(--brand-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .marker { width: 24px; height: 24px; background: var(--error-red); border-radius: 50%; border: 3px solid white; position: absolute; animation: walkIn 4s infinite ease-in-out; }
+        .marker::after { content: ''; position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px; border-radius: 50%; border: 2px solid var(--error-red); animation: markerPulse 1.5s infinite; }
+        @keyframes walkIn { 0%, 15% { top: 25px; left: 25px; background: var(--error-red); } 65%, 100% { top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--success-green); } }
+        @keyframes markerPulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+
+        /* --- STEP 4: MOCK LOCATION --- */
+        .radar { position: absolute; width: 100px; height: 100px; border: 2px solid var(--brand-blue); border-radius: 50%; opacity: 0; animation: radarPulse 2s infinite; }
+        .glitch-pin { width: 44px; height: 44px; background: var(--error-red); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); animation: glitchPin 0.4s infinite; position: relative; }
+        .glitch-pin::after { content: ""; width: 18px; height: 18px; background: white; position: absolute; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        @keyframes radarPulse { 0% { transform: scale(0.5); opacity: 0; } 50% { opacity: 0.3; } 100% { transform: scale(1.6); opacity: 0; } }
+        @keyframes glitchPin { 0%, 100% { transform: rotate(-45deg) translate(0, 0); } 25% { transform: rotate(-45deg) translate(-2px, 1px); } 75% { transform: rotate(-45deg) translate(2px, -1px); } }
+
+        /* --- STEP 5: BATTERY SAVER --- */
+        .bat-icon { width: 70px; height: 35px; border: 4px solid #333; border-radius: 6px; position: relative; }
+        .bat-level { height: 100%; background: #ef4444; width: 20%; animation: batCharge 3s infinite ease-in-out; }
+        @keyframes batCharge { 0%, 20% { width: 20%; background: #ef4444; } 50%, 100% { width: 90%; background: var(--success-green); } }
+    </style>
+</head>
+<body>
+
+    <div class="slider-wrapper">
+        <div class="slides-container" id="slider">
+            
+            <!-- SLIDE 1: GPS CALIBRATION -->
+            <div class="slide">
+                <h2 class="title-h">Calibrate GPS</h2>
+                <div class="stage">
+                    <svg width="200" height="120" viewBox="0 0 200 120">
+                        <path class="infinity-path" d="M 40,60 C 40,10 90,10 100,60 C 110,110 160,110 160,60 C 160,10 110,10 100,60 C 90,110 40,110 40,60" />
+                        <path class="trace" d="M 40,60 C 40,10 90,10 100,60 C 110,110 160,110 160,60 C 160,10 110,10 100,60 C 90,110 40,110 40,60" />
+                    </svg>
+                    <div class="phone-icon"></div>
+                </div>
+                <p class="msg-p">Move your device in a <span class="highlight">figure-8 motion</span> to improve location accuracy.</p>
+            </div>
+
+            <!-- SLIDE 2: PERMISSION -->
+            <div class="slide">
+                <h2 class="title-h">Enable Location Access</h2>
+                <div class="stage" style="flex-direction: column;">
+                    <div class="perm-row">
+                        <span style="font-size: 12px; font-weight: bold; color: var(--text-main);">Location</span>
+                        <div class="toggle-track"><div class="toggle-knob"></div></div>
+                    </div>
+                    <div class="radio-opt">○ Ask Every Time</div>
+                    <div class="radio-opt">● Allow all the time</div>
+                </div>
+                <p class="msg-p">Go to settings and ensure Location is set to <span class="highlight">"Allow all the time"</span>.</p>
+            </div>
+
+            <!-- SLIDE 3: OUT OF AREA -->
+            <div class="slide">
+                <h2 class="title-h">Out of assigned area</h2>
+                <div class="stage">
+                    <svg width="100%" height="100%" style="position:absolute; opacity:0.1;"><defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="gray" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)" /></svg>
+                    <div class="fence-circle"><span style="font-size:12px; font-weight:900; color:#000; text-transform:uppercase; letter-spacing:1px;">Polygon</span></div>
+                    <div class="marker"></div>
+                </div>
+                <p class="msg-p">You are advised to move back to your designated <span class="highlight">polygon</span>.</p>
+            </div>
+
+            <!-- SLIDE 4: MOCK LOCATION (RESTORED ORIGINAL) -->
+            <div class="slide">
+                <h2 class="title-h" style="color: var(--error-red);">Signal Blocked</h2>
+                <div class="stage">
+                    <div class="radar"></div>
+                    <div class="radar" style="animation-delay: 1s;"></div>
+                    <div class="glitch-pin"></div>
+                </div>
+                <p class="msg-p">Location not detected due to <span class="highlight">fake location configuration</span> in your device.</p>
+            </div>
+
+            <!-- SLIDE 5: BATTERY SAVER -->
+            <div class="slide">
+                <h2 class="title-h">Battery Settings</h2>
+                <div class="stage">
+                    <div class="bat-icon">
+                        <div class="bat-level"></div>
+                    </div>
+                </div>
+                <p class="msg-p">Disable battery saver to <span class="highlight">gather precise location</span> data.</p>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prevBtn" onclick="moveSlide(-1)" disabled>Back</button>
+            <div class="page-indicator" id="pageNumber">STEP 1 OF 5</div>
+            <button class="nav-btn" id="nextBtn" onclick="moveSlide(1)">Next</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 5;
+        const slider = document.getElementById('slider');
+        const pageNumber = document.getElementById('pageNumber');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function moveSlide(direction) {
+            currentSlide += direction;
+            
+            // Boundary checks
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+
+            // Animate slider
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+            // Update Page Text
+            pageNumber.innerText = `STEP ${currentSlide + 1} OF ${totalSlides}`;
+            
+            // Update Button States
+            prevBtn.disabled = (currentSlide === 0);
+            nextBtn.disabled = (currentSlide === totalSlides - 1);
+        }
+    </script>
+</body>
+</html>
